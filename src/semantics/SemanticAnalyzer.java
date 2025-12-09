@@ -51,7 +51,7 @@ import java.util.stream.Collectors;
 public class SemanticAnalyzer implements SemanticVisitor {
 
     private Scope currentScope;
-    private Map<VariableNode, Symbol> varSymbolMap;
+    private final Map<VariableNode, Symbol> varSymbolMap;
 
     public SemanticAnalyzer() {
         varSymbolMap = new HashMap<>();
@@ -81,7 +81,7 @@ public class SemanticAnalyzer implements SemanticVisitor {
         }
         String methodName = node.getToken().getText();
         TypeNode type = node.getReturnType();
-        Type returnType = (Type)SemanticUtils.getSymbol(type, currentScope);
+        Type returnType = (Type) SemanticUtils.getSymbol(type, currentScope);
         if (type.isArray()) returnType = new ArrayType(returnType);
         FunctionSymbol symbol = new FunctionSymbol(methodName, returnType, paramsType, currentScope);
         currentScope.addSymbol(symbol);
@@ -194,7 +194,7 @@ public class SemanticAnalyzer implements SemanticVisitor {
             n.accept(this);
             Symbol symbol = SemanticUtils.getSymbol(n, currentScope);
             if (symbol.getType().getName().equals(ExpressionType.BOOLEAN.name().toLowerCase()) ||
-                symbol.getType().getName().equals(ExpressionType.VOID.name().toLowerCase())
+                    symbol.getType().getName().equals(ExpressionType.VOID.name().toLowerCase())
             ) {
                 throw new SemanticException("Params wrong type!", n.getToken());
             }
@@ -203,13 +203,14 @@ public class SemanticAnalyzer implements SemanticVisitor {
 
     @Override
     public void visit(FunctionCall node) {
-        FunctionSymbol funcSymbol = (FunctionSymbol)SemanticUtils.getSymbol(node, currentScope);
+        FunctionSymbol funcSymbol = (FunctionSymbol) SemanticUtils.getSymbol(node, currentScope);
         node.setType(ExpressionType.getType(funcSymbol.getType().getName()));
         node.setIsArray(funcSymbol.getType() instanceof ArrayType);
         node.getChildNodes().forEach(n -> n.accept(this));
         List<Type> funcParams = funcSymbol.getParams();
         List<AssignableNode> actualParams = node.getActualParameters().getParameters();
-        if (funcParams.size() != actualParams.size()) throw new SemanticException("Params are not the same count!", node.getToken());
+        if (funcParams.size() != actualParams.size())
+            throw new SemanticException("Params are not the same count!", node.getToken());
         for (int i = 0, size = actualParams.size(); i < size; i++) {
             if (!(funcParams.get(i) instanceof ArrayType == actualParams.get(i).isArray() &&
                     ExpressionType.getType(funcParams.get(i).getName()) == actualParams.get(i).getType())) {
@@ -227,8 +228,10 @@ public class SemanticAnalyzer implements SemanticVisitor {
 
     @Override
     public void visit(MinusNode node) {
-        /* ToDo */
 
+        node.getOperand().accept(this);
+        SemanticUtils.handleUnaryOperators(node, ExpressionType.INT.ordinal());
+        node.setType(ExpressionType.INT.ordinal());
     }
 
     @Override
@@ -240,32 +243,44 @@ public class SemanticAnalyzer implements SemanticVisitor {
 
     @Override
     public void visit(SubtractionNode node) {
-        /* ToDo */
+        node.getChildNodes().forEach(n -> n.accept(this));
+        SemanticUtils.handleBinaryOperators(node, ExpressionType.INT.ordinal());
+        node.setType(ExpressionType.INT.ordinal());
     }
 
     @Override
     public void visit(MultiplicationNode node) {
-        /* ToDo */
+        node.getChildNodes().forEach(n -> n.accept(this));
+        SemanticUtils.handleBinaryOperators(node, ExpressionType.INT.ordinal());
+        node.setType(ExpressionType.INT.ordinal());
     }
 
     @Override
     public void visit(DivisionNode node) {
-        /* ToDo */
+        node.getChildNodes().forEach(n -> n.accept(this));
+        SemanticUtils.handleBinaryOperators(node, ExpressionType.INT.ordinal());
+        node.setType(ExpressionType.INT.ordinal());
     }
 
     @Override
     public void visit(ModNode node) {
-        /* ToDo */
+        node.getChildNodes().forEach(n -> n.accept(this));
+        SemanticUtils.handleBinaryOperators(node, ExpressionType.INT.ordinal());
+        node.setType(ExpressionType.INT.ordinal());
     }
 
     @Override
     public void visit(AndNode node) {
-        /* ToDo */
+        node.getChildNodes().forEach(n -> n.accept(this));
+        SemanticUtils.handleBinaryOperators(node, ExpressionType.BOOLEAN.ordinal());
+        node.setType(ExpressionType.BOOLEAN.ordinal());
     }
 
     @Override
     public void visit(OrNode node) {
-        /* ToDo */
+        node.getChildNodes().forEach(n -> n.accept(this));
+        SemanticUtils.handleBinaryOperators(node, ExpressionType.BOOLEAN.ordinal());
+        node.setType(ExpressionType.BOOLEAN.ordinal());
     }
 
     @Override
@@ -277,7 +292,9 @@ public class SemanticAnalyzer implements SemanticVisitor {
 
     @Override
     public void visit(NotEqualNode node) {
-        /* ToDo */
+        node.getChildNodes().forEach(n -> n.accept(this));
+        SemanticUtils.handleBinaryOperators(node, ExpressionType.INT.ordinal(), ExpressionType.BOOLEAN.ordinal());
+        node.setType(ExpressionType.BOOLEAN.ordinal());
     }
 
     @Override
@@ -289,17 +306,23 @@ public class SemanticAnalyzer implements SemanticVisitor {
 
     @Override
     public void visit(GreaterOrEqualNode node) {
-        /* ToDo */
+        node.getChildNodes().forEach(n -> n.accept(this));
+        SemanticUtils.handleBinaryOperators(node, ExpressionType.INT.ordinal());
+        node.setType(ExpressionType.BOOLEAN.ordinal());
     }
 
     @Override
     public void visit(LessNode node) {
-        /* ToDo */
+        node.getChildNodes().forEach(n -> n.accept(this));
+        SemanticUtils.handleBinaryOperators(node, ExpressionType.INT.ordinal());
+        node.setType(ExpressionType.BOOLEAN.ordinal());
     }
 
     @Override
     public void visit(LessOrEqualNode node) {
-        /* ToDo */
+        node.getChildNodes().forEach(n -> n.accept(this));
+        SemanticUtils.handleBinaryOperators(node, ExpressionType.INT.ordinal());
+        node.setType(ExpressionType.BOOLEAN.ordinal());
     }
 
     @Override
@@ -309,14 +332,15 @@ public class SemanticAnalyzer implements SemanticVisitor {
 
     @Override
     public void visit(BooleanNode node) {
-        /* ToDo */
+        node.setType(ExpressionType.BOOLEAN.ordinal());
     }
 
     @Override
     public void visit(ArrayLengthNode node) {
         VariableNode variable = node.getVariable();
         variable.accept(this);
-        if (!variable.isArray()) throw new SemanticException("length accepts only array type variables!", variable.getToken());
+        if (!variable.isArray())
+            throw new SemanticException("length accepts only array type variables!", variable.getToken());
         node.setType(ExpressionType.INT.ordinal());
     }
 
@@ -369,16 +393,15 @@ public class SemanticAnalyzer implements SemanticVisitor {
 
     @Override
     public void visit(StringLiteralNode node) {
-        /* ToDo */
+        node.setType(ExpressionType.CHAR.ordinal());
         node.setIsArray(true);
     }
 
     public static void main(String[] args) throws IOException {
-        Lexer<TokenType> lexer = new LexerImpl(new SourceImpl("resources/HelloWorld.txt"));
+        Lexer<TokenType> lexer = new LexerImpl(new SourceImpl("C:\\Users\\Milen\\Desktop\\4 kurs\\ep\\Compiler_students_IntelliJ\\Compiler_students_IntelliJ\\Compiler_students\\resources\\task01.txt"));
         Parser<TokenType, AST> parser = new ParserImpl(lexer);
         ProgramBodyNode root = (ProgramBodyNode) parser.entryRule();
         SemanticVisitor semanticVisitor = new SemanticAnalyzer();
         semanticVisitor.visit(root);
-        Map<VariableNode, Symbol> map = semanticVisitor.getVarSymbolMap();
     }
 }

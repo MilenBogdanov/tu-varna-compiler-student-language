@@ -46,10 +46,10 @@ import java.util.Map;
 
 public class CodeGenerator implements CodeGenVisitor {
 
-    private int[] code = new int[10000];
+    private final int[] code = new int[10000];
     private int pointer = 0;
-    private Map<VariableNode, Symbol> map;
-    private CodeGeneratorHelper helper = new CodeGeneratorHelper();
+    private final Map<VariableNode, Symbol> map;
+    private final CodeGeneratorHelper helper = new CodeGeneratorHelper();
 
     public CodeGenerator(Map<VariableNode, Symbol> map) {
         this.map = map;
@@ -105,7 +105,7 @@ public class CodeGenerator implements CodeGenVisitor {
 
     @Override
     public void visit(FormalParameterNode node) {
-        node.getParameters().forEach(n-> {
+        node.getParameters().forEach(n -> {
 
         });
     }
@@ -128,7 +128,6 @@ public class CodeGenerator implements CodeGenVisitor {
     @Override
     public void visit(VariableDefinitionNode node) {
         VariableNode var = node.getSimpleAssignment().getVariable();
-        AssignableNode assignable = node.getSimpleAssignment().getAssignable();
 
         Symbol variableSymbol = map.get(var);
         Scope scope = variableSymbol.getScope();
@@ -260,7 +259,7 @@ public class CodeGenerator implements CodeGenVisitor {
             int position = helper.getPositionInContext(contextName, symbol);
             int context = contextName.equals("global") ? Context.GLOBAL_CONTEXT : Context.LOCAL_CONTEXT;
             if (position == -1) {
-                throw new RuntimeException("Incorrect argument for function \'read\': " + symbol.getName());
+                throw new RuntimeException("Incorrect argument for function 'read': " + symbol.getName());
             }
             int type = helper.findType(n.getType(), n.isArray());
             code[pointer++] = OperationCode.ICONST.ordinal();
@@ -436,7 +435,7 @@ public class CodeGenerator implements CodeGenVisitor {
 
         if (contextName.equals("global")) {
             code[pointer++] = OperationCode.GLOAD.ordinal();
-        } else if (symbol.getType() instanceof ArrayType){
+        } else if (symbol.getType() instanceof ArrayType) {
             code[pointer++] = OperationCode.ALOAD.ordinal();
         } else {
             code[pointer++] = OperationCode.ILOAD.ordinal();
@@ -448,9 +447,15 @@ public class CodeGenerator implements CodeGenVisitor {
             node.getIndex().accept(this);
             int operation = -1;
             switch (symbol.getType().getName()) {
-                case "int":         operation = OperationCode.IALOAD.ordinal(); break;
-                case "char":        operation = OperationCode.CALOAD.ordinal(); break;
-                case "boolean":     operation = OperationCode.BALOAD.ordinal(); break;
+                case "int":
+                    operation = OperationCode.IALOAD.ordinal();
+                    break;
+                case "char":
+                    operation = OperationCode.CALOAD.ordinal();
+                    break;
+                case "boolean":
+                    operation = OperationCode.BALOAD.ordinal();
+                    break;
             }
             code[pointer++] = operation;
         }
@@ -490,7 +495,7 @@ public class CodeGenerator implements CodeGenVisitor {
     }
 
     public static void main(String[] args) throws IOException {
-        Lexer<TokenType> lexer = new LexerImpl(new SourceImpl("resources/Fib.txt"));
+        Lexer<TokenType> lexer = new LexerImpl(new SourceImpl("C:\\Users\\Milen\\Desktop\\4 kurs\\ep\\Compiler_students_IntelliJ\\Compiler_students_IntelliJ\\Compiler_students\\resources\\task01.txt"));
         Parser<TokenType, AST> parser = new ParserImpl(lexer);
         ProgramBodyNode root = (ProgramBodyNode) parser.entryRule();
         SemanticVisitor semanticVisitor = new SemanticAnalyzer();

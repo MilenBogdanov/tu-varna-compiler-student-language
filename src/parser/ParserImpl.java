@@ -545,7 +545,7 @@ public class ParserImpl extends Parser<TokenType, AST> {
     }
 
     public static void main(String[] args) throws IOException {
-        Lexer<TokenType> lexer = new LexerImpl(new SourceImpl("resources/task01.txt"));
+        Lexer<TokenType> lexer = new LexerImpl(new SourceImpl("C:\\Users\\Milen\\Desktop\\4 kurs\\ep\\Compiler_students_IntelliJ\\Compiler_students_IntelliJ\\Compiler_students\\resources\\task07.txt"));
         Parser<TokenType, AST> parser = new ParserImpl(lexer);
         System.out.println(CompilerTestHelper.getASTasString(parser));
     }
